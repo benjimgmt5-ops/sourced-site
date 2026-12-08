@@ -83,6 +83,7 @@ async function leads() {
 }
 
 async function send() {
+  if (config.paused) return { ok: true, paused: true, sent: 0 }; // pause switch in api/_config.json
   const from = process.env.NOTIFY_FROM;
   if (!process.env.RESEND_API_KEY || !from || !process.env.BLOB_READ_WRITE_TOKEN) return { ok: false, reason: 'Sender not configured yet (RESEND_API_KEY / NOTIFY_FROM)' };
   const log = await sentLog(), blocked = blockedSet(), now = Date.now();

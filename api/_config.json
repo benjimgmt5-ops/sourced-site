@@ -1,3 +1,6 @@
 {
-  "outreachReplyTo": ["myl.visualsuk@gmail.com"]
+  "paused": true,
+  "outreachReplyTo": [
+    "myl.visualsuk@gmail.com"
+  ]
 }
