@@ -31,6 +31,7 @@ async function sendEmail(msg) {
 // Thank-you email to the client. Only sent once a verified sender domain is set (NOTIFY_FROM),
 // because Resend's test sender can't deliver to clients.
 async function emailClient(e) {
+  if (config.paused) return; // paused via api/_config.json: no automatic emails to clients (Benji still gets the brief)
   if (!process.env.RESEND_API_KEY || !domainVerified() || !e.email || !VALID_EMAIL.test(e.email)) return;
   if (isPartner(e)) { await sendEmail({ to: [e.email], reply_to: adminInbox()[0], ...partnerEmail(e) }); return; }
   const first = (e.name || '').trim().split(/\s+/)[0];

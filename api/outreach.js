@@ -93,6 +93,8 @@ export default async function handler(req, res) {
     let limit = null; try { const lb = (await list({ prefix: 'outreach/limit/' })).blobs[0]; if (lb) limit = await (await fetch(lb.url + '?t=' + Date.now())).json(); } catch (e) {}
     return res.status(200).json({ ok: true, lastSendingLimit: limit, last48h: { statuses, byHour: hours }, totalRecorded: blobs.length, lastRecorded: blobs.map(b => b.uploadedAt).sort().pop() || null, byDay: Object.fromEntries(days.map(d => [d, byDay[d]])) });
   }
+  // Pause switch: set "paused": true in api/_config.json to stop all sends and follow-ups.
+  if (config.paused) return res.status(200).json({ ok: true, paused: true, sent: 0 });
   if (task === 'requeue') return res.status(200).json({ ok: true, ...(await requeueLimited(blobs, Number((req.query && req.query.from) || new URL(req.url, 'http://x').searchParams.get('from') || 0))) });
   const sentAt = new Map(blobs.map(b => [b.pathname.replace('outreach/sent/', '').replace('.json', ''), new Date(b.uploadedAt).getTime()]));
   const done = new Set(sentAt.keys());

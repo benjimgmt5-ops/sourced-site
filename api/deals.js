@@ -161,6 +161,8 @@ export default async function handler(req, res) {
   }
   try {
     const task = (req.query && req.query.task) || new URL(req.url, 'http://x').searchParams.get('task');
+    // Pause switch: "paused": true in api/_config.json stops quote chases and partner onboarding emails.
+    if (task === 'chase' && config.paused) return res.json({ ok: true, paused: true });
     if (task === 'chase') return res.json({ ok: true, ...(await chase()) });
     if (task === 'scoreboard') return res.json({ ok: true, ...(await scoreboard(false)) });
     res.status(400).json({ error: 'Unknown task' });
